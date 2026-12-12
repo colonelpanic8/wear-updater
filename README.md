@@ -1,9 +1,14 @@
 # Ivan Wear Updater
 
 A small, allowlisted updater for Ivan's personal Wear OS apps. It checks signed
-release metadata for Mova, SmartPlus Unlock, EVA, WearAuthn, and itself. Before
-handing an APK to Android's installer it verifies the package name, expected version,
-release digest when available, and the app's pinned signing-certificate hash.
+release metadata for Mova, SmartPlus Unlock, EVA, WearAuthn, Railbird, and itself.
+Before handing an APK to Android's installer it verifies the package name,
+expected version, release digest when available, and the app's pinned
+signing-certificate hash.
+
+For Railbird, the updater selects `railbird-wear.apk` from the latest release
+in `colonelpanic8/railbird-fdroid`. The release tag must end in
+`-wear.<versionCode>` with a version code of at least 1,000,000.
 
 The app checks every 12 hours and posts a notification when an update is
 available. The first update of an existing app may require Android's native

@@ -14,6 +14,7 @@
         <package android:name="com.ivanmalison.akuvoxwear" />
         <package android:name="com.colonelpanic.eva" />
         <package android:name="me.henneke.wearauthn.authenticator.nightly" />
+        <package android:name="ai.railbird.app" />
         <package android:name="com.ivanmalison.wearupdater" />
     </queries>
 

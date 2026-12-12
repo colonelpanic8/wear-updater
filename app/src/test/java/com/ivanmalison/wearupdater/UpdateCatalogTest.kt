@@ -2,6 +2,7 @@ package com.ivanmalison.wearupdater
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
@@ -33,6 +34,28 @@ class UpdateCatalogTest {
         assertFalse(isNewer(release, InstalledVersion("0.64.0", 64000)))
         assertFalse(isNewer(release, InstalledVersion("0.65.0", 65000)))
         assertEquals("com.ivanmalison.wearupdater", UpdateCatalog.sources.last().packageName)
+    }
+
+    @Test
+    fun railbirdSelectsWatchAssetAndComparesInstalledVersionCodes() {
+        val release = railbirdRelease("v1.2.32-wear.1000337")
+        assertEquals("ai.railbird.app", release.packageName)
+        assertEquals("1.2.32-wear.1000337", release.versionName)
+        assertEquals(1_000_337L, release.versionCode)
+        assertEquals("https://example.test/watch.apk", release.downloadUrl)
+        assertEquals("watch", release.sha256)
+        assertTrue(isNewer(release, null))
+        assertTrue(isNewer(release, InstalledVersion("1.2.32", 1_000_336)))
+        assertFalse(isNewer(release, InstalledVersion("1.2.32", 1_000_337)))
+        assertFalse(isNewer(release, InstalledVersion("1.2.31", 1_000_338)))
+    }
+
+    @Test
+    fun railbirdRequiresAValidWatchVersionCode() {
+        assertEquals(1_000_000L, railbirdRelease("v1.2.32-wear.1000000").versionCode)
+        for (tag in listOf("v1.2.32", "v1.2.32-wear.999999", "v1.2.32-wear.1000000-phone")) {
+            assertThrows(tag, IllegalArgumentException::class.java) { railbirdRelease(tag) }
+        }
     }
 
     @Test
@@ -86,6 +109,13 @@ class UpdateCatalogTest {
         assertEquals("18.6 MB", formatBytes(18_600_000))
         assertEquals("512 B", formatBytes(512))
         assertEquals("?", formatBytes(-1))
+    }
+
+    private fun railbirdRelease(tag: String): ReleaseDescriptor {
+        val source = UpdateCatalog.sources.single { it.packageName == "ai.railbird.app" } as GitHubReleaseSource
+        return source.parse(
+            """{"tag_name":"$tag","assets":[{"name":"railbird.apk","browser_download_url":"https://example.test/phone.apk","digest":"sha256:phone"},{"name":"railbird-wear.apk","browser_download_url":"https://example.test/watch.apk","digest":"sha256:watch"}]}""",
+        )
     }
 
     private fun release(packageName: String) =

@@ -105,6 +105,14 @@ object UpdateCatalog {
             assetName = "wearauthn-watch.apk",
         ),
         GitHubReleaseSource(
+            packageName = "ai.railbird.app",
+            label = "Railbird",
+            certificateSha256 = "1b049b81785f0509c1a4c599db6eb873cb902e4962ce78528c94560ff97c68b0",
+            repository = "colonelpanic8/railbird-fdroid",
+            assetName = "railbird-wear.apk",
+            tagVersionCode = ::railbirdVersionCode,
+        ),
+        GitHubReleaseSource(
             packageName = "com.ivanmalison.wearupdater",
             label = "Wear Updater",
             certificateSha256 = "0adabe7ec93bf85d97160a7910d849f729642259fe5eeb6930e1dc8066f910eb",
@@ -183,11 +191,22 @@ fun parseUpdateManifest(
     )
 }
 
-fun akuvoxVersionCode(tag: String): Long? = Regex("wear\\.(\\d+)$")
+private val wearVersionCodeSuffix = Regex("wear\\.(\\d+)$")
+
+fun akuvoxVersionCode(tag: String): Long? = wearVersionCodeSuffix
     .find(tag)
     ?.groupValues
     ?.get(1)
     ?.toLong()
+
+private fun railbirdVersionCode(tag: String): Long {
+    val versionCode = wearVersionCodeSuffix.matchEntire(tag.substringAfterLast('-', missingDelimiterValue = ""))
+        ?.groupValues
+        ?.get(1)
+        ?.toLongOrNull()
+        ?.takeIf { it >= 1_000_000 }
+    return requireNotNull(versionCode) { "Railbird release $tag must end in -wear.<versionCode> with a version code of at least 1000000" }
+}
 
 fun isNewer(release: ReleaseDescriptor, installed: InstalledVersion?): Boolean {
     if (installed == null) return true
