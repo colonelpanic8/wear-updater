@@ -113,6 +113,13 @@ object UpdateCatalog {
             tagVersionCode = ::railbirdVersionCode,
         ),
         GitHubReleaseSource(
+            packageName = "io.github.colonelpanic8.freefall",
+            label = "Freefall",
+            certificateSha256 = "d14f3a7305168a939fd0a110cbb334fe56953cfb188920738f60f01ea73866ec",
+            repository = "colonelpanic8/freefall",
+            assetName = "freefall-wear.apk",
+        ),
+        GitHubReleaseSource(
             packageName = "com.ivanmalison.wearupdater",
             label = "Wear Updater",
             certificateSha256 = "0adabe7ec93bf85d97160a7910d849f729642259fe5eeb6930e1dc8066f910eb",
